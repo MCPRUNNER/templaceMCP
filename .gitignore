@@ -1,0 +1,28 @@
+## Build results
+bin/
+obj/
+
+## User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+## Logs
+Logs/*.txt
+
+## OS files
+.DS_Store
+Thumbs.db
+
+## Database files
+*.db
+*.db-shm
+*.db-wal
