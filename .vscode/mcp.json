@@ -1,0 +1,24 @@
+{
+  "servers": {
+    "templateStdioMCP": {
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--no-build",
+        "--project",
+        "c:\\Users\\U00001\\source\\repos\\MCP\\templateMCP\\templateMCP.csproj"
+      ],
+      "env": {
+        "TEMPLATE_MCP_TRANSPORT": "Stdio"
+      }
+    },
+    "templateHttpMCP": {
+      "type": "http",
+      "url": "http://localhost:5000/mcp",
+      "headers": {
+        "Content-Type": "application/json, text/event-stream",
+        "Accept": "application/json, text/event-stream"
+      }
+    }
+  }
+}
