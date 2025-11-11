@@ -2,6 +2,20 @@
 
 This guide will help you get the Template MCP Server up and running in minutes.
 
+## Architecture Overview
+
+```mermaid
+graph LR
+    A[VS Code] -->|Stdio/HTTP| B[MCP Server]
+    B --> C[3 Sample Tools]
+    C --> D[Services Layer]
+
+    style A fill:#e1f5ff
+    style B fill:#fff4e1
+    style C fill:#e8f5e9
+    style D fill:#f3e5f5
+```
+
 ## Prerequisites
 
 - [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)

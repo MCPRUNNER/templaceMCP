@@ -6,39 +6,49 @@ This template follows the same architectural patterns as the [mssqlMCP](https://
 
 ## Architecture Diagram
 
+```mermaid
+graph TD
+    A[VS Code / Copilot<br/>MCP Client Application] -->|MCP JSON-RPC 2.0<br/>HTTP or Stdio| B[MCP Server Layer]
+
+    B --> C[ModelContextProtocol.Server<br/>HTTP Transport / Stdio Transport]
+
+    C --> D[MCP Tools Layer]
+
+    D --> E[SampleTools<br/>McpServerToolType]
+
+    E --> F[template_initialize_connection]
+    E --> G[template_get_sample_data]
+    E --> H[template_execute_operation]
+
+    D -->|Dependency Injection| I[Service Layer]
+
+    I --> J[SampleService<br/>Business Logic]
+    I --> K[ConfigurationProvider<br/>Settings Management]
+    I --> L[LoggingConfigurationService<br/>Logging Setup]
+
+    style A fill:#e1f5ff
+    style B fill:#fff4e1
+    style C fill:#fff4e1
+    style D fill:#e8f5e9
+    style E fill:#e8f5e9
+    style I fill:#f3e5f5
+    style J fill:#f3e5f5
+    style K fill:#f3e5f5
+    style L fill:#f3e5f5
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   VS Code / Copilot                     │
-│              (MCP Client Application)                   │
-└──────────────────┬──────────────────────────────────────┘
-                   │ MCP JSON-RPC 2.0
-                   │ (HTTP or Stdio)
-┌──────────────────▼──────────────────────────────────────┐
-│                  MCP Server Layer                       │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │         ModelContextProtocol.Server             │   │
-│  │    (HTTP Transport / Stdio Transport)           │   │
-│  └──────────────────┬──────────────────────────────┘   │
-│                     │                                    │
-│  ┌──────────────────▼──────────────────────────────┐   │
-│  │              MCP Tools Layer                     │   │
-│  │  ┌──────────────────────────────────────────┐   │   │
-│  │  │    SampleTools (McpServerToolType)       │   │   │
-│  │  │  - template_initialize_connection        │   │   │
-│  │  │  - template_get_sample_data             │   │   │
-│  │  │  - template_execute_operation            │   │   │
-│  │  └──────────────────────────────────────────┘   │   │
-│  └──────────────────┬──────────────────────────────┘   │
-└────────────────────┬────────────────────────────────────┘
-                     │ Dependency Injection
-┌────────────────────▼────────────────────────────────────┐
-│               Service Layer                             │
-│  ┌──────────────────────────────────────────────────┐  │
-│  │  Configuration Provider                          │  │
-│  │  - Connection string management                  │  │
-│  │  - Application configuration                     │  │
-│  └──────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────┘
+
+### Layer Responsibilities
+
+```mermaid
+graph LR
+    A[Tools Layer] -->|JSON Serialization<br/>Protocol Handling| B[Service Layer]
+    B -->|Business Logic<br/>Data Processing| C[Configuration Layer]
+    C -->|Settings<br/>Connection Strings| D[Models Layer]
+
+    style A fill:#e8f5e9
+    style B fill:#f3e5f5
+    style C fill:#fff4e1
+    style D fill:#e1f5ff
 ```
 
 ## Component Descriptions
@@ -99,8 +109,38 @@ Defines service contracts for dependency injection.
 
 **Components**:
 
-- `ISampleTools`: Tool service interface
-- `IConfigurationProvider`: Configuration service interface
+```mermaid
+classDiagram
+    class ISampleTools {
+        <<interface>>
+        +Initialize(connectionName) Task~string~
+        +GetSampleData(connectionName) Task~string~
+        +ExecuteOperation(operation, parameters) Task~string~
+    }
+
+    class ISampleService {
+        <<interface>>
+        +InitializeConnectionAsync(connectionName) Task~object~
+        +GetSampleDataAsync(connectionName) Task~object~
+        +ExecuteOperationAsync(operation, parameters) Task~object~
+    }
+
+    class IConfigurationProvider {
+        <<interface>>
+        +GetConnectionString(name) string
+        +GetConfiguration(key) string
+    }
+
+    class ILoggingConfigurationService {
+        <<interface>>
+        +ConfigureLogger(configuration, transportType, logsDirectory) ILogger
+    }
+
+    SampleTools ..|> ISampleTools
+    SampleService ..|> ISampleService
+    ConfigurationProvider ..|> IConfigurationProvider
+    LoggingConfigurationService ..|> ILoggingConfigurationService
+```
 
 **Benefits**:
 
@@ -155,17 +195,50 @@ public class SampleData
 
 All services and tools are registered in the DI container:
 
+```mermaid
+graph TD
+    A[Program.cs<br/>DI Container] --> B[Singleton Services]
+    A --> C[Transient Services]
+
+    B --> D[IAppConfigurationProvider]
+    B --> E[ILoggingConfigurationService]
+
+    C --> F[ISampleService]
+    C --> G[ISampleTools]
+    C --> H[SampleTools]
+
+    style A fill:#fff4e1
+    style B fill:#e8f5e9
+    style C fill:#e1f5ff
+```
+
+**Registration**:
+
 ```csharp
-builder.Services.AddSingleton<IConfigurationProvider, ConfigurationProvider>();
+builder.Services.AddSingleton<IAppConfigurationProvider, AppConfigurationProvider>();
+builder.Services.AddSingleton<ILoggingConfigurationService, LoggingConfigurationService>();
+builder.Services.AddTransient<ISampleService, SampleService>();
 builder.Services.AddTransient<ISampleTools, SampleTools>();
 ```
 
 ### 2. Separation of Concerns
 
-- **Tools**: Handle MCP protocol interactions
-- **Services**: Contain business logic
-- **Configuration**: Manage settings
-- **Models**: Define data structures
+```mermaid
+graph LR
+    A[Tools<br/>MCP Protocol] --> B[Services<br/>Business Logic]
+    B --> C[Configuration<br/>Settings]
+    B --> D[Models<br/>Data Structures]
+
+    style A fill:#e8f5e9
+    style B fill:#f3e5f5
+    style C fill:#fff4e1
+    style D fill:#e1f5ff
+```
+
+- **Tools**: Handle MCP protocol interactions and JSON serialization
+- **Services**: Contain business logic and data processing
+- **Configuration**: Manage settings and connection strings
+- **Models**: Define data structures and DTOs
 
 ### 3. Async/Await Pattern
 
@@ -188,6 +261,29 @@ Comprehensive error handling at multiple levels:
 
 ## Transport Modes
 
+### Transport Architecture
+
+```mermaid
+graph TD
+    A[MCP Server] --> B{Transport Type}
+
+    B -->|HTTP| C[HTTP Transport<br/>Port 5000]
+    B -->|Stdio| D[Stdio Transport<br/>stdin/stdout]
+
+    C --> E[REST API Endpoint<br/>/mcp]
+    C --> F[CORS Enabled]
+    C --> G[Logs to stdout]
+
+    D --> H[VS Code Integration]
+    D --> I[JSON-RPC over pipes]
+    D --> J[Logs to stderr]
+
+    style A fill:#fff4e1
+    style B fill:#e1f5ff
+    style C fill:#e8f5e9
+    style D fill:#f3e5f5
+```
+
 ### HTTP Transport
 
 **Use Case**: REST API access, web integrations
@@ -199,6 +295,12 @@ $env:TEMPLATE_MCP_TRANSPORT = "Http"
 ```
 
 **Endpoint**: `http://localhost:5000/mcp`
+
+**Features**:
+
+- CORS support
+- Standard HTTP logging to stdout
+- Server-Sent Events (SSE) support
 
 ### Stdio Transport
 
@@ -212,14 +314,50 @@ $env:TEMPLATE_MCP_TRANSPORT = "Stdio"
 
 **Communication**: Standard input/output streams
 
+**Features**:
+
+- Direct process communication
+- Logs routed to stderr (prevents JSON-RPC interference)
+- Optimized for IDE integration
+
 ## Logging Architecture
+
+### Logging Flow
+
+```mermaid
+graph TD
+    A[Application] --> B{Transport Mode?}
+
+    B -->|HTTP| C[LoggingConfigurationService]
+    B -->|Stdio| C
+
+    C -->|HTTP Mode| D[Read appsettings.json]
+    C -->|Stdio Mode| E[Programmatic Config]
+
+    D --> F[Console stdout]
+    E --> G[Console stderr]
+
+    C --> H[File Logging]
+
+    F --> I[Development Output]
+    G --> I
+    H --> J[Logs/templateMCP-DATE.txt<br/>Daily Rolling<br/>30 Day Retention]
+
+    style A fill:#fff4e1
+    style B fill:#e1f5ff
+    style C fill:#f3e5f5
+    style H fill:#e8f5e9
+    style J fill:#e8f5e9
+```
 
 ### Serilog Configuration
 
 Logs are written to:
 
-1. **Console**: Real-time output during development
-2. **File**: Daily rolling logs in `Logs/` directory
+1. **Console/Stderr**: Real-time output
+   - HTTP mode: stdout
+   - Stdio mode: stderr only (prevents JSON-RPC interference)
+2. **File**: Daily rolling logs in `Logs/` directory (retained for 30 days)
 
 **Log Levels**:
 
@@ -295,6 +433,28 @@ Based on mssqlMCP patterns:
 
 ## Testing Strategy
 
+### Test Architecture
+
+```mermaid
+graph TD
+    A[Test Suite<br/>xUnit] --> B[Tools Tests]
+    A --> C[Services Tests]
+    A --> D[Integration Tests]
+
+    B --> E[SampleToolsTests<br/>9 tests]
+    C --> F[SampleServiceTests<br/>5 tests]
+    C --> G[LoggingConfigurationServiceTests<br/>5 tests]
+
+    E --> H[Mock ISampleService]
+    F --> I[Mock IAppConfigurationProvider]
+    G --> J[Mock IConfiguration]
+
+    style A fill:#fff4e1
+    style B fill:#e8f5e9
+    style C fill:#f3e5f5
+    style D fill:#e1f5ff
+```
+
 ### Unit Tests
 
 Located in `Tests/` folder using xUnit.
@@ -305,7 +465,7 @@ Located in `Tests/` folder using xUnit.
 public class SampleToolsTests
 {
     private readonly Mock<ILogger<SampleTools>> _mockLogger;
-    private readonly Mock<IConfigurationProvider> _mockConfigProvider;
+    private readonly Mock<ISampleService> _mockSampleService;
 
     [Fact]
     public async Task TestMethod()
@@ -317,10 +477,13 @@ public class SampleToolsTests
 
 ### Test Coverage
 
-- Tool methods
-- Service implementations
-- Configuration providers
-- Error handling
+- ✅ Tool methods (9 tests)
+- ✅ Service implementations (10 tests)
+- ✅ Configuration providers
+- ✅ Error handling
+- ✅ Logging configuration
+
+**Total: 19 tests, all passing**
 
 ## Deployment
 

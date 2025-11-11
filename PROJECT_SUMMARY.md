@@ -27,36 +27,43 @@ A complete C# API template for building Model Context Protocol (MCP) servers, ba
 
 ### Project Structure
 
-```
-templateMCP/
-├── Configuration/
-│   └── ConfigurationProvider.cs      # Configuration management
-├── Extensions/
-│   └── ServiceCollectionExtensions.cs # DI extensions
-├── Interfaces/
-│   ├── IConfigurationProvider.cs      # Configuration interface
-│   └── ISampleTools.cs                # Tools interface
-├── Models/
-│   └── SampleData.cs                  # Data models
-├── Tools/
-│   └── SampleTools.cs                 # MCP tools implementation
-├── Tests/
-│   └── Tools/
-│       └── SampleToolsTests.cs        # Unit tests
-├── Scripts/
-│   ├── Start-Http.ps1                 # HTTP mode starter
-│   ├── Start-Stdio.ps1                # Stdio mode starter
-│   └── .mcp.json                      # VS Code MCP config
-├── Logs/                              # Log files directory
-├── appsettings.json                   # Application configuration
-├── appsettings.Development.json       # Development configuration
-├── Dockerfile                         # Docker containerization
-├── docker-compose.yml                 # Docker Compose config
-├── .gitignore                         # Git ignore rules
-├── README.md                          # Main documentation
-├── ARCHITECTURE.md                    # Architecture documentation
-├── QUICKSTART.md                      # Quick start guide
-└── Program.cs                         # Application entry point
+```mermaid
+graph TD
+    A[templateMCP/] --> B[Configuration/]
+    A --> C[Extensions/]
+    A --> D[Interfaces/]
+    A --> E[Models/]
+    A --> F[Services/]
+    A --> G[Tools/]
+    A --> H[Tests/]
+    A --> I[Scripts/]
+    A --> J[Logs/]
+
+    B --> B1[ConfigurationProvider.cs]
+    C --> C1[ServiceCollectionExtensions.cs]
+    D --> D1[IConfigurationProvider.cs]
+    D --> D2[ISampleService.cs]
+    D --> D3[ISampleTools.cs]
+    D --> D4[ILoggingConfigurationService.cs]
+    E --> E1[SampleData.cs]
+    F --> F1[SampleService.cs]
+    F --> F2[LoggingConfigurationService.cs]
+    G --> G1[SampleTools.cs]
+    H --> H1[Tools/SampleToolsTests.cs]
+    H --> H2[Services/SampleServiceTests.cs]
+    H --> H3[Services/LoggingConfigurationServiceTests.cs]
+    I --> I1[Start-Http.ps1]
+    I --> I2[Start-Stdio.ps1]
+    I --> I3[.mcp.json]
+
+    style A fill:#fff4e1
+    style B fill:#e8f5e9
+    style C fill:#e8f5e9
+    style D fill:#f3e5f5
+    style E fill:#e1f5ff
+    style F fill:#f3e5f5
+    style G fill:#e8f5e9
+    style H fill:#ffe4e1
 ```
 
 ### Features Implemented
@@ -137,24 +144,51 @@ templateMCP/
 
 ## Key Design Patterns
 
+```mermaid
+graph LR
+    A[Design Patterns] --> B[Dependency Injection]
+    A --> C[Separation of Concerns]
+    A --> D[Service Layer Pattern]
+    A --> E[Async/Await]
+
+    B --> B1[DI Container]
+    B --> B2[Interface-based]
+
+    C --> C1[Tools Layer]
+    C --> C2[Service Layer]
+    C --> C3[Configuration Layer]
+
+    D --> D1[Business Logic Isolation]
+    D --> D2[Testability]
+
+    E --> E1[Non-blocking I/O]
+    E --> E2[Scalability]
+
+    style A fill:#fff4e1
+    style B fill:#e8f5e9
+    style C fill:#f3e5f5
+    style D fill:#e1f5ff
+    style E fill:#ffe4e1
+```
+
 ### 1. Dependency Injection
 
 All services and tools registered in DI container for testability and loose coupling.
 
 ### 2. Separation of Concerns
 
-- Tools: MCP protocol interactions
-- Services: Business logic
-- Configuration: Settings management
-- Models: Data structures
+- **Tools**: MCP protocol interactions
+- **Services**: Business logic
+- **Configuration**: Settings management
+- **Models**: Data structures
 
-### 3. Async/Await
+### 3. Service Layer Pattern
+
+Business logic separated from MCP tools for better testability and reusability.
+
+### 4. Async/Await
 
 All operations use async/await for non-blocking execution.
-
-### 4. Clean Architecture
-
-Clear separation between layers with interfaces for abstraction.
 
 ## Package Versions (Matching mssqlMCP)
 

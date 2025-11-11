@@ -146,10 +146,31 @@ This template uses the same packages and versions as mssqlMCP:
 
 ## Architecture
 
+```mermaid
+graph TD
+    A[VS Code/Copilot] -->|MCP Protocol| B[MCP Server]
+    B --> C[Tools Layer]
+    C --> D[SampleTools]
+    D --> E[Service Layer]
+    E --> F[SampleService]
+    E --> G[ConfigurationProvider]
+    E --> H[LoggingConfigurationService]
+
+    style A fill:#e1f5ff
+    style B fill:#fff4e1
+    style C fill:#e8f5e9
+    style D fill:#e8f5e9
+    style E fill:#f3e5f5
+    style F fill:#f3e5f5
+    style G fill:#f3e5f5
+    style H fill:#f3e5f5
+```
+
 This template follows a clean architecture pattern:
 
 - **Program.cs**: Application entry point with DI configuration and transport-aware logging
 - **Tools/**: MCP tool implementations decorated with `[McpServerToolType]`
+- **Services/**: Business logic separated from MCP protocol handling
 - **Interfaces/**: Service contracts
 - **Configuration/**: Configuration providers
 - **Extensions/**: Service registration extensions
