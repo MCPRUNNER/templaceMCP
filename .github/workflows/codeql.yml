@@ -9,6 +9,11 @@
 # the `language` matrix defined below to confirm you have the correct set of
 # supported CodeQL languages.
 #
+# ******** WHERE DO RESULTS GO? ********
+# CodeQL analysis results are automatically uploaded to the GitHub Security tab.
+# View them at: https://github.com/<owner>/<repo>/security/code-scanning
+# You can access alerts, track vulnerabilities, and review historical scans there.
+#
 name: "CodeQL Advanced"
 
 on:
@@ -93,7 +98,10 @@ jobs:
         echo '  make release'
         exit 1
 
+    # Performs CodeQL analysis and uploads results to GitHub Security tab
+    # Results can be viewed at: https://github.com/<owner>/<repo>/security/code-scanning
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
       with:
         category: "/language:${{matrix.language}}"
+        # upload: true is the default - results are automatically uploaded to GitHub Security

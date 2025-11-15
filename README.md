@@ -269,6 +269,37 @@ This template is based on the [mssqlMCP](https://github.com/MCPRUNNER/mssqlMCP) 
 
 Refer to the mssqlMCP repository for advanced patterns and implementations.
 
+## Security and Code Quality
+
+### CodeQL Analysis
+
+This repository includes automated security scanning using [GitHub CodeQL](https://codeql.github.com/). CodeQL performs static code analysis to identify potential security vulnerabilities and code quality issues.
+
+#### Where CodeQL Results Go
+
+CodeQL analysis results are automatically uploaded to GitHub and can be accessed in the **Security** tab of the repository:
+
+1. Navigate to the repository on GitHub
+2. Click the **Security** tab at the top
+3. Select **Code scanning** from the left sidebar
+4. View alerts and findings from CodeQL analysis
+
+#### When CodeQL Runs
+
+The CodeQL workflow (`.github/workflows/codeql.yml`) runs automatically:
+
+- **On push** to the `main` branch
+- **On pull requests** targeting the `main` branch
+- **On schedule**: Weekly (Fridays at 2:37 AM UTC)
+
+#### Viewing Results
+
+- **Active alerts**: Found under Security → Code scanning → Code scanning alerts
+- **Dismissed alerts**: Can be filtered to view resolved or false-positive alerts
+- **Historical results**: All scan results are retained for audit and compliance purposes
+
+For more information about CodeQL and how to interpret results, see the [GitHub Code Scanning documentation](https://docs.github.com/en/code-security/code-scanning).
+
 ## License
 
 This template follows the MIT License pattern.
